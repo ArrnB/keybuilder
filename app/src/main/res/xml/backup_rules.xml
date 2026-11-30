@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android 11 and older: what Android's own backup (to your Google account, if you have it
+    on) may copy. Keyboards, styles, fonts and settings are backed up; the clipboard history
+    and the words learned from your typing never leave the phone.
+-->
+<full-backup-content>
+    <exclude domain="file" path="clipboard/" />
+    <exclude domain="file" path="learned_words.txt" />
+    <exclude domain="file" path="learned_words.txt.part" />
+</full-backup-content>

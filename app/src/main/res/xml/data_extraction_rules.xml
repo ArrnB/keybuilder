@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android 12 and newer: the same rule for the cloud backup and for moving to a new phone.
+    The clipboard history and the learned words stay on this phone only.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="clipboard/" />
+        <exclude domain="file" path="learned_words.txt" />
+        <exclude domain="file" path="learned_words.txt.part" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="clipboard/" />
+        <exclude domain="file" path="learned_words.txt" />
+        <exclude domain="file" path="learned_words.txt.part" />
+    </device-transfer>
+</data-extraction-rules>

@@ -7,9 +7,7 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.view.inputmethod.InputMethodManager
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -45,7 +43,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import app.keybuilder.engine.KeyboardEngine
-import app.keybuilder.ime.ClipboardController
 import app.keybuilder.ime.Haptics
 import app.keybuilder.ime.KeySounds
 import app.keybuilder.model.KeyboardDef
@@ -62,6 +59,7 @@ private const val SCREEN_STYLE = "style"
 private const val SCREEN_KEYBOARDS = "keyboards"
 private const val SCREEN_EXTRAS = "extras"
 private const val GIPHY_DEVELOPER_SITE = "https://developers.giphy.com/dashboard/"
+private const val PRIVACY_POLICY = "https://arrnb.github.io/keybuilder/privacy.html"
 
 /**
  * The app you open from the launcher.
@@ -103,30 +101,6 @@ class MainActivity : ComponentActivity() {
                 val previewSound: (String) -> Unit = { sound ->
                     sounds.play(sound, typing.soundVolume, typing.soundsWhenSilent)
                 }
-                var screenshotsOn by remember { mutableStateOf(AppSettings.screenshotsEnabled(context)) }
-                var screenshotNote by remember { mutableStateOf<String?>(null) }
-
-                // Switching screenshots on, once Android has (or has not) given permission to see pictures.
-                val finishScreenshots: (Boolean) -> Unit = { allowed ->
-                    if (allowed) {
-                        // Screenshots go into the clipboard history, so that has to be on too.
-                        AppSettings.setClipboardEnabled(context, true)
-                        clipboardOn = true
-                        AppSettings.setScreenshotsEnabled(context, true)
-                        screenshotsOn = true
-                        screenshotNote = null
-                    } else {
-                        AppSettings.setScreenshotsEnabled(context, false)
-                        screenshotsOn = false
-                        screenshotNote = "Android did not give permission to see pictures, so screenshots " +
-                            "cannot be added. If you chose \"Select photos\", change it to \"Allow all\" in " +
-                            "the phone's settings: Apps > KeyBuilder > Permissions > Photos and videos."
-                    }
-                }
-                val askForPictures = rememberLauncherForActivityResult(
-                    ActivityResultContracts.RequestPermission(),
-                ) { granted -> finishScreenshots(granted) }
-
                 // The keyboard in use: the one you type with and the one the editors change.
                 val keyboard = keyboards.firstOrNull { it.id == activeId } ?: keyboards.first()
 
@@ -210,19 +184,6 @@ class MainActivity : ComponentActivity() {
                             ClipboardStore.save(context, ClipboardStore.load(context).clearUnpinned())
                             clipboardCount = 0
                         },
-                        screenshotsOn = screenshotsOn,
-                        screenshotNote = screenshotNote,
-                        onScreenshots = { on ->
-                            if (!on) {
-                                AppSettings.setScreenshotsEnabled(context, false)
-                                screenshotsOn = false
-                                screenshotNote = null
-                            } else if (ClipboardController.canSeePictures(context)) {
-                                finishScreenshots(true)
-                            } else {
-                                askForPictures.launch(ClipboardController.picturesPermission())
-                            }
-                        },
                         typing = typing,
                         onTyping = { changed ->
                             // Let a new vibration strength be felt straight away.
@@ -253,13 +214,8 @@ class MainActivity : ComponentActivity() {
                             AppSettings.setGiphyKey(context, key)
                             giphyKey = key
                         },
-                        onOpenGiphySite = {
-                            try {
-                                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GIPHY_DEVELOPER_SITE)))
-                            } catch (e: Exception) {
-                                // No browser installed. Nothing sensible to do.
-                            }
-                        },
+                        onOpenGiphySite = { openWebPage(GIPHY_DEVELOPER_SITE) },
+                        onOpenPrivacyPolicy = { openWebPage(PRIVACY_POLICY) },
                         onBack = goHome,
                     )
 
@@ -277,9 +233,6 @@ class MainActivity : ComponentActivity() {
                                 // The gear on the keyboard changes these too.
                                 typing = AppSettings.typing(context)
                                 learnedCount = WordStore.learnedCount(context)
-                                // The permission can be taken away in the phone's settings at any time.
-                                screenshotsOn = AppSettings.screenshotsEnabled(context) &&
-                                    ClipboardController.canSeePictures(context)
                             }
                             screen = target
                         },
@@ -299,6 +252,14 @@ class MainActivity : ComponentActivity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) refreshStatus()
+    }
+
+    private fun openWebPage(url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (e: Exception) {
+            // No browser installed. Nothing sensible to do.
+        }
     }
 
     private fun inputMethodManager(): InputMethodManager = getSystemService(InputMethodManager::class.java)

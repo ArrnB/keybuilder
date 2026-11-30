@@ -15,6 +15,10 @@ import android.view.inputmethod.InputMethodManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
@@ -29,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.core.view.inputmethod.EditorInfoCompat
@@ -124,6 +129,9 @@ class KeyBuilderIme : InputMethodService(), LifecycleOwner, SavedStateRegistryOw
     /** Whether "Select" is switched on in the text editing panel. */
     private var selecting by mutableStateOf(false)
 
+    /** How tall the navigation bar under the keys is, in pixels. Needed for onComputeInsets. */
+    private var navBarPx = 0
+
     /** The Compose view that draws the keyboard. Needed to measure it for onComputeInsets. */
     private var composeView: ComposeView? = null
 
@@ -212,7 +220,26 @@ class KeyBuilderIme : InputMethodService(), LifecycleOwner, SavedStateRegistryOw
                     val def = sized.resolved()
                     // Tells the strip, wherever it is drawn, whether to show symbols or words.
                     CompositionLocalProvider(LocalStripIcons provides typing.stripIcons) {
-                        KeyboardOrPanel(def)
+                        // From Android 15 the keyboard's window reaches under the navigation bar
+                        // (the hide-keyboard and switch-keyboard buttons, or the gesture handle).
+                        // The keys stay above it; the strip below is filled with the keyboard's
+                        // own background so the bar sits on the keyboard's colour.
+                        val navPx = WindowInsets.navigationBars.getBottom(LocalDensity.current)
+                        SideEffect {
+                            if (navPx != navBarPx) {
+                                navBarPx = navPx
+                                composeView?.requestLayout()
+                            }
+                        }
+                        Column {
+                            KeyboardOrPanel(def)
+                            Spacer(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .windowInsetsBottomHeight(WindowInsets.navigationBars)
+                                    .background(backgroundBrush(def.theme, opaque = state.panel in PANELS)),
+                            )
+                        }
                     }
                 }
             }
@@ -489,8 +516,9 @@ class KeyBuilderIme : InputMethodService(), LifecycleOwner, SavedStateRegistryOw
         val (contentTop, shownTop) = KeyboardEngine.panelInsetTops(
             viewTop = location[1],
             viewHeight = view.height,
-            basePx = insets.baseDp * density,
-            shownPx = insets.shownDp * density,
+            // The strip under the navigation bar is part of the view too (see onCreateInputView).
+            basePx = insets.baseDp * density + navBarPx,
+            shownPx = insets.shownDp * density + navBarPx,
         )
         outInsets.contentTopInsets = contentTop
         outInsets.visibleTopInsets = shownTop
@@ -517,7 +545,6 @@ class KeyBuilderIme : InputMethodService(), LifecycleOwner, SavedStateRegistryOw
         }
         clipboard.refresh()
         clipboard.peek()
-        clipboard.importScreenshots() // does nothing unless that setting is on
         syncAutoCaps()
         // Decides what this text box allows. In a password box: nothing, and nothing is read from it.
         suggest.startField(info, typing, AppSettings.shortcuts(this), currentInputConnection)
@@ -808,7 +835,6 @@ class KeyBuilderIme : InputMethodService(), LifecycleOwner, SavedStateRegistryOw
             "clipboard" -> {
                 clipboardMessage = null
                 clipboard.refresh()
-                clipboard.importScreenshots()
             }
             "gif" -> gif.open()
             "sticker" -> sticker.open()

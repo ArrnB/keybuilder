@@ -71,18 +71,11 @@ data class ClipHistory(val entries: List<ClipEntry> = emptyList()) {
     }
 }
 
-/** Our own copy of a screenshot is saved under a name that starts like this. */
-const val SCREENSHOT_FILE_PREFIX = "shot_"
-
 /**
- * Whether a picture in the phone's gallery is a screenshot, judged by its folder and file
- * name. Phones do not mark screenshots any other way: Samsung, Pixel and most others save
- * them in a "Screenshots" folder as "Screenshot_...".
+ * Screenshots copied in by older versions of the app (before 1.0) were saved under names
+ * that start like this. They can still be in the history, so they keep their label.
  */
-fun isScreenshot(folder: String?, fileName: String?): Boolean {
-    val where = (folder.orEmpty() + "/" + fileName.orEmpty()).lowercase()
-    return "screenshot" in where || "screen_shot" in where || "screencapture" in where || "screen capture" in where
-}
+const val SCREENSHOT_FILE_PREFIX = "shot_"
 
 /**
  * A copied text squeezed onto the small button on the strip: on one line, and cut short

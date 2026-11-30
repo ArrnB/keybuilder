@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
+import app.keybuilder.BuildConfig
 import app.keybuilder.model.KeyboardDef
 import app.keybuilder.model.MAX_HEIGHT_PERCENT
 import app.keybuilder.model.MIN_HEIGHT_PERCENT
@@ -60,9 +61,6 @@ fun ExtrasScreen(
     clipboardCount: Int,
     onClipboardOn: (Boolean) -> Unit,
     onEraseClipboard: () -> Unit,
-    screenshotsOn: Boolean,
-    screenshotNote: String?,
-    onScreenshots: (Boolean) -> Unit,
     typing: TypingSettings,
     onTyping: (TypingSettings) -> Unit,
     learnedCount: Int,
@@ -72,6 +70,7 @@ fun ExtrasScreen(
     giphyKey: String,
     onGiphyKey: (String) -> Unit,
     onOpenGiphySite: () -> Unit,
+    onOpenPrivacyPolicy: () -> Unit,
     onBack: () -> Unit,
 ) {
     var editingKey by remember { mutableStateOf(false) }
@@ -291,21 +290,6 @@ fun ExtrasScreen(
                 OutlinedButton(onClick = { confirmErase = true }, enabled = clipboardCount > 0) {
                     Text("Erase unpinned items ($clipboardCount)")
                 }
-                OnOffRow(
-                    label = "Add new screenshots to the clipboard",
-                    on = screenshotsOn,
-                    onChange = onScreenshots,
-                )
-                Text(
-                    "Android does not put screenshots on the clipboard, so the keyboard has to fetch " +
-                        "them from the phone's gallery. For that Android asks you to let KeyBuilder " +
-                        "see your photos; choose \"Allow all\" (with \"Select photos\" it cannot see new " +
-                        "screenshots). It only ever looks at new screenshots, copies them into the " +
-                        "clipboard history on this phone, and sends nothing anywhere. It needs the " +
-                        "clipboard history to be on, and starts with screenshots taken from now.",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                if (screenshotNote != null) WarningBox(listOf(screenshotNote))
 
                 SectionTitle("GIF search")
                 Text(
@@ -330,6 +314,23 @@ fun ExtrasScreen(
 
                 SectionTitle("Emoji")
                 Text("Nothing to set up. Open it from the strip.", style = MaterialTheme.typography.bodyMedium)
+
+                SectionTitle("About")
+                Text(
+                    "KeyBuilder ${BuildConfig.VERSION_NAME}. No account, no ads, no tracking. What you " +
+                        "type in other apps, the clipboard history and the learned words stay on " +
+                        "this phone; only GIF and sticker searches go to GIPHY.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                OutlinedButton(onClick = onOpenPrivacyPolicy) { Text("Privacy policy") }
+                Text(
+                    "Word list: built from the wordfreq project by Robyn Speer and contributors " +
+                        "(github.com/rspeer/wordfreq), licensed CC BY-SA 4.0, and Webster's Second " +
+                        "International word list (public domain). KeyBuilder's word list is shared " +
+                        "under the same CC BY-SA 4.0 licence.\n" +
+                        "GIFs and stickers: Powered by GIPHY.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
         }
     }

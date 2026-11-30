@@ -8,3 +8,8 @@ build/
 .externalNativeBuild
 .cxx
 .claude/
+
+# Release signing: the upload key and its passwords. Never commit these.
+keystore.properties
+*.jks
+*.keystore
