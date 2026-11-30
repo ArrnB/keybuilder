@@ -53,8 +53,6 @@ object AppSettings {
     private const val LEARN = "learn_words"
     private const val QUICK_CLIP = "quick_clip"
     private const val VIBRATE_STRENGTH = "vibrate_strength"
-    private const val SCREENSHOTS = "clipboard_screenshots"
-    private const val LAST_SCREENSHOT = "last_screenshot_seconds"
     private const val SOUNDS = "key_sounds"
     private const val SOUND_VOLUME = "key_sound_volume"
     private const val SOUNDS_WHEN_SILENT = "key_sounds_when_silent"
@@ -76,26 +74,6 @@ object AppSettings {
 
     fun setClipboardEnabled(context: Context, on: Boolean) {
         prefs(context).edit().putBoolean(CLIPBOARD_HISTORY, on).apply()
-    }
-
-    /**
-     * Whether new screenshots are added to the clipboard history. Off until switched on,
-     * because it needs permission to see the phone's pictures.
-     */
-    fun screenshotsEnabled(context: Context): Boolean = prefs(context).getBoolean(SCREENSHOTS, false)
-
-    /** Switching it on starts from now: screenshots taken earlier are not pulled in. */
-    fun setScreenshotsEnabled(context: Context, on: Boolean) {
-        val edit = prefs(context).edit().putBoolean(SCREENSHOTS, on)
-        if (on) edit.putLong(LAST_SCREENSHOT, System.currentTimeMillis() / 1000)
-        edit.apply()
-    }
-
-    /** When the newest screenshot already added was taken, in seconds since 1970. */
-    fun lastScreenshot(context: Context): Long = prefs(context).getLong(LAST_SCREENSHOT, System.currentTimeMillis() / 1000)
-
-    fun setLastScreenshot(context: Context, seconds: Long) {
-        prefs(context).edit().putLong(LAST_SCREENSHOT, seconds).apply()
     }
 
     fun typing(context: Context): TypingSettings {

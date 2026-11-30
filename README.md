@@ -1,4 +1,4 @@
-# KeyBuilder (working name)
+# KeyBuilder
 
 An Android keyboard you design yourself. The keyboard is **data**: a layout file says which
 keys exist, what they do and how they look, and the app draws whatever the file says.
@@ -8,13 +8,17 @@ and for single keys), more fonts including your own font files, a text editing p
 symbols panel, recent and favourite GIFs and stickers, a keyboard height slider, and
 suggestions that shrink to fit instead of being cut off. It was also stress tested.
 Earlier phases: 9 solid panels, searching over the GIF library, blur, vibration strength,
-screenshots in the clipboard and your own corrections; 8 suggestions and autocorrect, the
+screenshots in the clipboard (removed in 1.0.0) and your own corrections; 8 suggestions and autocorrect, the
 last-copied button, see-through and gradient backgrounds and
 phone colours; 1 the working keyboard, 2 the style editor, 3 the layout editor and several
 saved keyboards, 4 the strip with clipboard, GIF and emoji panels, 5 long-press choices,
 pop-ups, arrow and copy/paste keys, vibration and number boxes, 6 built-in long-press
 choices, space-bar cursor steering, resizable panels, the settings gear and strip symbols,
 7 smooth panel dragging, stickers, and replacing or swapping any key.
+
+**1.0.0** is the first Play Store release: it targets Android 16 (API 36), keeps the keys
+clear of the navigation bar, adds an About section with credits and the privacy policy, and
+drops the screenshot import (see Privacy). Publishing steps are in [PLAY_STORE.md](PLAY_STORE.md).
 
 ## Run it
 
@@ -23,8 +27,7 @@ choices, space-bar cursor steering, resizable panels, the settings gear and stri
 2. Press Run with a phone or emulator connected (Android 8.0 or newer).
 3. In the app: **Open keyboard settings** and switch KeyBuilder on, then **Choose keyboard**.
    Android shows a warning for every third-party keyboard. The app uses internet access
-   (only for the GIF and sticker panels) and vibration. It asks to see your photos only if
-   you switch on "Add new screenshots to the clipboard".
+   (only for the GIF and sticker panels) and vibration, nothing else.
 4. Type in the test box.
 
 If Android Studio offers to upgrade the Android Gradle Plugin, either answer is fine.
@@ -120,11 +123,6 @@ Shortcut strip and panels
   and it moves to a Pinned section and stays until you unpin or remove it; Clear and the
   30-item limit never touch pinned items. Off until you turn it on. Anything a password
   manager marks as secret is skipped
-- **Screenshots in the clipboard:** switch on "Add new screenshots to the clipboard" in
-  Settings and every screenshot you take from then on appears in the clipboard panel and on
-  the last-copied button. Android does not put screenshots on the clipboard itself, so the
-  keyboard fetches them from the gallery, which is why Android asks you to let it see your
-  photos (choose "Allow all")
 - GIF: trending GIFs, one-tap searches, and typed search, with "More GIFs" at the end of the
   list. Tap the search box and the keys come up **over the lower part of the library**, which
   stays on screen above them (it grows taller if it has to). Search, or Cancel, and the keys
@@ -395,12 +393,14 @@ the Tenor API to outside developers on 30 June 2026). To switch provider later, 
   storage; make sure you are allowed to use the font.
 - The last-copied button reads the phone's clipboard when you copy something or open the
   keyboard, and shows it. It stores nothing.
-- "Add new screenshots to the clipboard" is off until you switch it on. It needs Android's
-  permission to see your photos. With it the keyboard asks the gallery for pictures added
-  since it last looked, keeps only those in a Screenshots folder or named like a screenshot,
-  and copies them into its clipboard history on the phone. It opens no other picture and
-  uploads nothing. (If you ever publish the app, note that Google Play restricts this
-  permission to apps that need broad photo access and asks for a justification.)
+- The keyboard cannot see your photos. Earlier versions could add new screenshots to the
+  clipboard, which needed permission to see the phone's pictures; Google Play only allows that
+  permission for apps whose main purpose is photos, so 1.0.0 removed it.
+- Android's own backup (if you have it on) may copy keyboards, styles and settings to your
+  Google account. The clipboard history and `learned_words.txt` are excluded
+  (`res/xml/data_extraction_rules.xml`), so they never leave the phone.
+- The full privacy policy, as published for the Play Store:
+  https://arrnb.github.io/keybuilder/privacy.html (source: `docs/privacy.html`).
 - The only things sent over the internet are the search words you type **in the GIF panel**
   (to GIPHY, with your key) and the request for the GIF you tap. All of it is in `net/Http.kt`.
 - The clipboard history is kept in the app's private storage and is never sent anywhere. It is
@@ -418,8 +418,9 @@ tag. It is made by `tools/build_words.py`, mainly from:
 
 **Licence note:** wordfreq's data is published under Creative Commons Attribution-ShareAlike
 4.0, and `words.txt` is derived from it. If you publish the app, credit wordfreq and keep the
-word list file under that same licence. That concerns the list, not your code. Check the
-terms yourself before releasing; this note is not legal advice.
+word list file under that same licence. That concerns the list, not your code. The app does
+both in **Settings > About**, and `assets/words/README.txt` says so inside the app as well.
+Check the terms yourself before releasing; this note is not legal advice.
 
 ## Adding your own characters
 
@@ -506,7 +507,7 @@ Things that could only be reasoned about, not tried, and are worth watching:
   may look alike.
 - **Fitting suggestions** estimates how wide letters are. If words are still clipped, or
   look smaller than they need to be, the estimate is one number in `suggest/SuggestionFit.kt`.
-- The notes from phase 9 about blur and screenshots still apply.
+- The notes from phase 9 about blur still apply.
 
 ## Roadmap
 
@@ -520,5 +521,6 @@ Things that could only be reasoned about, not tried, and are worth watching:
 
 Decided against: sharing keyboards as files, and swipe (glide) typing.
 
-`targetSdk` is 34 for now. Targeting 35 forces edge-to-edge drawing, which needs extra
-handling so the keyboard does not sit under the navigation bar.
+`targetSdk` is 36 (Android 16), as Google Play requires. Since Android 15 the keyboard's window
+reaches under the navigation bar, so the keys are drawn above it and the strip underneath is
+filled with the keyboard's background (`onCreateInputView` in `ime/KeyBuilderIme.kt`).

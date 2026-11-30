@@ -8,7 +8,6 @@ import app.keybuilder.model.LayoutJson
 import app.keybuilder.model.MAX_BLUR
 import app.keybuilder.model.ClipHistory
 import app.keybuilder.model.blurInUse
-import app.keybuilder.model.isScreenshot
 import app.keybuilder.model.withBackgroundBlur
 import app.keybuilder.model.PhoneColors
 import app.keybuilder.model.TOOLBAR_HEIGHT_DP
@@ -123,19 +122,6 @@ class LookAndClipTest {
         assertEquals(400f, KeyboardEngine.searchPanelExtra(400f, 500f), 0f)   // already dragged taller
         assertEquals(120f, KeyboardEngine.searchPanelExtra(0f, 120f), 0f)     // a small screen: as tall as it gets
         assertEquals(0f, KeyboardEngine.searchPanelExtra(0f, -10f), 0f)
-    }
-
-    // ------------------------------------------------------------------ screenshots
-
-    @Test
-    fun screenshotsAreToldFromOtherPictures() {
-        assertTrue(isScreenshot("DCIM/Screenshots/", "Screenshot_20261008_163200_Chrome.jpg"))
-        assertTrue(isScreenshot("Pictures/Screenshots/", "IMG_0001.png"))
-        assertTrue(isScreenshot(null, "Screenshot_1.png"))
-        assertTrue(isScreenshot("/storage/emulated/0/DCIM/Screen_shots/a.png", null))
-        assertFalse(isScreenshot("DCIM/Camera/", "20261008_163200.jpg"))
-        assertFalse(isScreenshot("Download/", "invoice.png"))
-        assertFalse(isScreenshot(null, null))
     }
 
     @Test
